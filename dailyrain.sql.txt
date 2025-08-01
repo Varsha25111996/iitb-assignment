@@ -1,0 +1,23 @@
+CREATE OR REPLACE FUNCTION villagerain(village_name TEXT)
+RETURNS TABLE (
+    weather_station TEXT,
+    for_date DATE,
+    rainfall FLOAT
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT
+        hw.weather_station,
+        hw.for_date::DATE,
+        SUM(hw.rain::FLOAT) AS rainfall
+    FROM
+        hourly_weather hw
+    JOIN village v ON hw.weather_station = v.weather_station
+    WHERE
+        v.village = village_name
+    GROUP BY
+        hw.weather_station, hw.for_date::DATE
+    ORDER BY
+        hw.for_date::DATE;
+END;
+$$ LANGUAGE plpgsql;
